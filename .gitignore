@@ -1,0 +1,4 @@
+build/
+include/vmlinux.h
+*.o
+*.skel.h
