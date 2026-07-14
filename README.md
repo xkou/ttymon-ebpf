@@ -74,12 +74,12 @@ What `make` does:
 | `make clean` | Remove `build/` and generated `vmlinux.h` |
 | `make run` | Build and run: `sudo ./build/ttymon -d ttyUSB0 -x` |
 | `make run DEVICE=ttyACM0` | Same for another device |
-| `make STATIC=1` | Attempt a fully static userspace binary |
+| `make STATIC=1` / `make static` | Fully static userspace binary |
 | `make vmlinux` | Only generate `include/vmlinux.h` |
 
-> **Note:** `STATIC=1` needs a complete static `libelf`/`libbpf` stack. Some
-> distro packages ship an incomplete `libelf.a`; the default dynamic link is
-> recommended. The BPF program itself is always embedded either way.
+Switching between dynamic and static always relinks (link mode is tracked).
+On Debian/Ubuntu, static builds use `src/eu_stubs.c` to satisfy missing
+`eu_*` symbols in static `libelf.a`. The BPF program is embedded either way.
 
 ---
 
@@ -231,7 +231,8 @@ ttymon/
 | No events for `/dev/ttyUSB0` | Device open and in use? Name is `ttyUSB0` (no `/dev/`). Is the port using n_tty? |
 | Flood of `pts*` events | Filter with `-d ttyUSB0` instead of monitoring all TTYs |
 | Build fails on `vmlinux.h` | Install `bpftool` and ensure `/sys/kernel/btf/vmlinux` exists |
-| `STATIC=1` link errors | Distro static libs incomplete; use default dynamic build |
+| `make STATIC=1` does nothing | Fixed: link mode is stamped; try again or `make static` |
+| `STATIC=1` link errors | Install static zlib/zstd; ensure `libbpf-dev` provides `libbpf.a` |
 
 ### Quick self-test (no USB device)
 
